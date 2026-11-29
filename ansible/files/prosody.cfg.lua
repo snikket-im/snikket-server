@@ -328,6 +328,7 @@ if ENV_SNIKKET_TWEAK_TURNSERVER ~= "0" or ENV_SNIKKET_TWEAK_TURNSERVER_DOMAIN th
 	turn_external_port = ENV_SNIKKET_TWEAK_TURNSERVER_PORT
 	turn_external_secret = ENV_SNIKKET_TWEAK_TURNSERVER_SECRET or FileLine("/snikket/prosody/turn-auth-secret-v2")
 	turn_external_tcp = true
+	turn_external_tls_port = ENV_SNIKKET_TWEAK_TURNSERVER_TLS_PORT
 end
 
 -- Allow restricted users access to push notification servers

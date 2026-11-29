@@ -166,6 +166,15 @@ on the selected port.
 If you are using an external TURN server, make sure this option is set to the
 port that your TURN server is using (3478 is the default if unset).
 
+### `SNIKKET_TWEAK_TURNSERVER_TLS_PORT`
+
+If you are using an external TURN server that also accepts TURN over TLS
+(TURNS), set this option to its TLS port (e.g. 443) to offer TURNS to clients
+as well. TURNS on port 443 has a better chance of getting through restrictive
+firewalls.
+
+Not set by default, in which case no TURNS service is announced.
+
 ### `SNIKKET_TWEAK_TURNSERVER_MIN_PORT`
 
 Controls the lowest port number used for TURN relay services.
