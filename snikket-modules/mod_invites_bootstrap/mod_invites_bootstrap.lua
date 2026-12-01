@@ -6,7 +6,8 @@ local st = require "prosody.util.stanza";
 local id = require "prosody.util.id";
 local jid = require "prosody.util.jid";
 local nodeprep = require "prosody.util.encodings".stringprep.nodeprep;
-local secure_equals = require "prosody.util.hashes".equals;
+local hashes = require "prosody.util.hashes";
+local secure_equals, hmac_sha256 = hashes.equals, hashes.hmac_sha256;
 
 -- When no admin account exists, bootstrap creates or returns a pending admin invite
 -- When an admin account exists, bootstrap fails, unless it is a reset request
@@ -45,6 +46,9 @@ end
 
 if not secret then return; end
 
+-- The bootstrap-only token is derived from the secret, and can only be used
+-- for initial bootstrap (i.e. not recovery)
+local bootstrap_only_token = hmac_sha256(secret, "bootstrap", true);
 local recovery_store = module:open_store("invites_bootstrap");
 
 local invites = module:depends("invites");
@@ -196,17 +200,31 @@ local function handle_recovery(event, username)
 end
 
 -- Responses: 303 with the invite or reset link in Location; 403 bad token;
--- 404 instance already has an admin and recovery is not enabled; 400 recovery
+-- 410 bootstrap-only token but the instance already has an admin; 404
+-- instance already has an admin and recovery is not enabled; 400 recovery
 -- requires a username; 409 recovery refused; 429 too many refused requests.
 local function handle_request(event)
 	local query_params = http_formdecode(event.request.url.query or "");
+	local token = query_params.token;
 
-	if not query_params.token or not secure_equals(query_params.token, secret) then
+	local bootstrap_only;
+	if not token then
+		return 403;
+	elseif secure_equals(token, secret) then
+		bootstrap_only = false;
+	elseif secure_equals(token, bootstrap_only_token) then
+		bootstrap_only = true;
+	else
 		return 403;
 	end
 
 	if #get_admins() == 0 then
 		return handle_bootstrap(event);
+	end
+
+	if bootstrap_only then
+		module:log("warn", "Refusing bootstrap request: instance already has an admin account");
+		return 410;
 	end
 
 	if not recovery_enabled then
