@@ -121,14 +121,33 @@ function module.ready()
 	end);
 end
 
-local pending_report = false;
+local pending_report; -- { timer, due }
 
-function schedule_report_update()
-	if pending_report then return; end
-	module:add_timer(math.random(30, 60), function ()
-		pending_report = false;
+-- Send report after a delay
+function schedule_report_update(delay)
+	local due = os.time() + delay;
+	if pending_report then
+		if due < pending_report.due then
+			pending_report.timer:reschedule(delay);
+			pending_report.due = due;
+		end
+		return;
+	end
+	local timer = module:add_timer(delay, function ()
+		pending_report = nil;
 		report_health();
 	end);
+	pending_report = { timer = timer, due = due };
 end
 
-module:hook("client_management/new-client", schedule_report_update);
+-- Logins come in bursts and the activity data needs a moment to settle
+module:hook("client_management/new-client", function ()
+	schedule_report_update(math.random(30, 60));
+end);
+
+-- Account creation can change bootstrap status
+module:hook_global("user-created", function (event)
+	if event.host == module.host then
+		schedule_report_update(2);
+	end
+end);
