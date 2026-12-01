@@ -19,6 +19,7 @@ local mod_audit_status = module:depends("audit_status");
 local mod_measure_active_users = module:depends("measure_active_users");
 local mod_snikket_version = module:depends("snikket_version");
 local mod_invites = module:depends("invites");
+local mod_invites_bootstrap = module:depends("invites_bootstrap");
 
 local last_health_report;
 
@@ -73,6 +74,7 @@ function report_health()
 		launch_time = prosody.start_time;
 		crashed = not not mod_audit_status.crashed;
 		bootstrap_status = get_bootstrap_status();
+		admin_active = mod_invites_bootstrap.is_any_admin_active();
 		dau = get_gauge_metric("prosody_mod_measure_active_users/active_users_1d");
 		wau = get_gauge_metric("prosody_mod_measure_active_users/active_users_7d");
 		mau = get_gauge_metric("prosody_mod_measure_active_users/active_users_30d");
