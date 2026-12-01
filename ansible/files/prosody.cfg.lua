@@ -203,9 +203,13 @@ custom_roles = { { name = "prosody:restricted"; priority = 15 } }
 invites_page = ENV_SNIKKET_INVITE_URL or ("https://"..DOMAIN.."/invite/{invite.token}/");
 invites_page_supports = { "account", "contact", "account-and-contact", "password-reset" }
 
-invites_bootstrap_index = Lua.tonumber(ENV_TWEAK_SNIKKET_BOOTSTRAP_INDEX)
 invites_bootstrap_secret = ENV_TWEAK_SNIKKET_BOOTSTRAP_SECRET
 invites_bootstrap_ttl = Lua.tonumber(ENV_TWEAK_SNIKKET_BOOTSTRAP_TTL or (28 * 86400)) -- default 28 days
+
+-- Bootstrap/recovery (requires a bootstrap secret)
+invites_bootstrap_recovery = ENV_TWEAK_SNIKKET_RECOVERY == "1"
+invites_bootstrap_recovery_inactive_period = Lua.tonumber(ENV_TWEAK_SNIKKET_RECOVERY_INACTIVE_PERIOD or 86400) -- default 24 hours
+invites_bootstrap_recovery_ttl = Lua.tonumber(ENV_TWEAK_SNIKKET_RECOVERY_TTL or (3 * 86400)) -- default 3 days
 
 -- Enable MUC integration for mod_groups_internal
 groups_muc_host = "groups."..DOMAIN

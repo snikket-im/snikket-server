@@ -242,13 +242,13 @@ The URL template for invitation links. The server needs to know under which addr
 
 Changing this will most likely break your invitation flow, so better don't.
 
-### `TWEAK_SNIKKET_BOOTSTRAP_INDEX`
-
-Just do not set this.
-
 ### `TWEAK_SNIKKET_BOOTSTRAP_SECRET`
 
-Also better do not set this.
+Not used by self-hosted instances. Do not set this.
+
+### `TWEAK_SNIKKET_RECOVERY`
+
+Not used by self-hosted instances. Do not set this.
 
 ### `SNIKKET_TWEAK_IPV6`
 
