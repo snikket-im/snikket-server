@@ -105,6 +105,7 @@ modules_enabled = {
 		"admin_blocklist";
 		"snikket_server_vcard";
 		"snikket_version"; -- Replies to server version requests
+		"snikket_portal_login"; -- Web portal login links for XMPP clients
 		"account_activity";
 		"migrate_lastlog2"; -- Automatically migrate data from mod_lastlog2 if necessary
 		"protect_last_admin";
@@ -215,9 +216,14 @@ invites_bootstrap_recovery_ttl = Lua.tonumber(ENV_TWEAK_SNIKKET_RECOVERY_TTL or 
 groups_muc_host = "groups."..DOMAIN
 
 -- The Resource Owner Credentials grant used internally between the web portal
--- and Prosody, so ensure this is enabled. Other unused flows can be disabled.
-allowed_oauth2_grant_types = { "password" }
-allowed_oauth2_response_types = {}
+-- and Prosody, so ensure this is enabled. Authorization codes are issued by
+-- mod_snikket_portal_login for login links. Other unused flows can be disabled.
+allowed_oauth2_grant_types = { "password", "authorization_code" }
+allowed_oauth2_response_types = { "code" }
+
+-- Login links are created by the server, so there is no client-generated
+-- challenge to bind them to. They are bound to the portal's client secret.
+oauth2_require_code_challenge = false
 
 -- Longer access token lifetime than the default
 -- TODO: Use the already longer-lived refresh tokens
