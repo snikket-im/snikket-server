@@ -7,9 +7,9 @@
   vars:
     prosody:
       package: "prosody-trunk"
-      snapshot: "2026-12-02"
+      snapshot: "2026-12-04"
     prosody_modules:
-      revision: "6a4484b875e8"
+      revision: "4c95ab5c5a1f"
   tasks:
     - import_tasks: tasks/prosody.yml
     - import_tasks: tasks/services.yml
