@@ -7,6 +7,11 @@ services:
     volumes:
       - snikket_data:/snikket
       - acme_challenges:/var/www/html/.well-known/acme-challenge
+    cap_drop: [ALL]
+    # nginx binds 80 + 443, reads the certificate key as root, and workers
+    # switch to www-data
+    cap_add: [CHOWN, DAC_OVERRIDE, NET_BIND_SERVICE, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
     restart: "unless-stopped"
   snikket_certs:
     container_name: snikket-certs
@@ -16,12 +21,18 @@ services:
     volumes:
       - snikket_data:/snikket
       - acme_challenges:/var/www/.well-known/acme-challenge
+    cap_drop: [ALL]
+    # Maintain ownership on existing volumes, and run certbot unprivileged.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
     restart: "unless-stopped"
   snikket_portal:
     container_name: snikket-portal
     image: snikket/snikket-web-portal:dev
     network_mode: host
     env_file: snikket.conf
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     restart: "unless-stopped"
 
   snikket_server:
@@ -31,6 +42,10 @@ services:
     volumes:
       - snikket_data:/snikket
     env_file: snikket.conf
+    cap_drop: [ALL]
+    # Prepare data volumes and manage/signal processes across UIDs (s6)
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
     restart: "unless-stopped"
 
 volumes:
