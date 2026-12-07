@@ -5,11 +5,16 @@ if [ "$SNIKKET_TWEAK_TURNSERVER" = "0" ]; then
 	exit 0;
 fi
 
-TURN_EXTERNAL_IP="$(snikket-turn-addresses "$SNIKKET_DOMAIN_ASCII")"
+set -- --reuid=turnserver --regid=turnserver --clear-groups --no-new-privs --reset-env
+TURN_EXTERNAL_IP="$(setpriv "$@" env \
+	SNIKKET_TWEAK_TURNSERVER_INTERNAL_IP="${SNIKKET_TWEAK_TURNSERVER_INTERNAL_IP:-}" \
+	snikket-turn-addresses "$SNIKKET_DOMAIN_ASCII")"
 
 min_port="${SNIKKET_TWEAK_TURNSERVER_MIN_PORT:-49152}"
 max_port="${SNIKKET_TWEAK_TURNSERVER_MAX_PORT:-65535}"
 
+# Keep the auth secret out of the command line and environment
+config=/run/snikket-coturn/turnserver.conf
 install -d -m 0750 -o root -g turnserver /run/snikket-coturn
 # Generate a relay-only identity independently of the public XMPP and web keys.
 tls_dir=/run/snikket-coturn
@@ -20,8 +25,13 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -noenc \
 chgrp turnserver "$tls_dir/relay.key"
 chmod 0640 "$tls_dir/relay.key"
 
-exec s6-setuidgid turnserver /usr/bin/turnserver -c /etc/turnserver.conf --prod \
-     --static-auth-secret="$(cat /snikket/prosody/turn-auth-secret-v2)" \
+install -m 0640 -o root -g turnserver /etc/turnserver.conf "$config"
+secret=$(cat /snikket/prosody/turn-auth-secret-v2)
+printf '\nstatic-auth-secret=%s\n' "$secret" >> "$config"
+
+cd /
+ulimit -c 0
+exec setpriv "$@" /usr/bin/turnserver -c "$config" --prod \
      -r "$SNIKKET_DOMAIN_ASCII" \
      --min-port "$min_port" --max-port "$max_port" \
      --listening-port "${SNIKKET_TWEAK_TURNSERVER_PORT-3478}" \
