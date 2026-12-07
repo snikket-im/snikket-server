@@ -5,8 +5,8 @@ services:
     env_file: snikket.conf
     network_mode: host
     volumes:
-      - snikket_data:/snikket
-      - acme_challenges:/var/www/html/.well-known/acme-challenge
+      - snikket_data:/snikket:ro
+      - acme_challenges:/var/www/html/.well-known/acme-challenge:ro
     cap_drop: [ALL]
     # nginx binds 80 + 443, reads the certificate key as root, and workers
     # switch to www-data
