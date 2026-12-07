@@ -31,6 +31,21 @@ printf '\nstatic-auth-secret=%s\n' "$secret" >> "$config"
 
 cd /
 ulimit -c 0
+if setpriv --no-new-privs --landlock-access fs:truncate true 2>/dev/null; then
+	# Only the executable, its libraries, the generated config and devices are needed
+	set -- "$@" \
+		--landlock-access fs \
+		--landlock-rule path-beneath:execute,read-file:/usr/bin/turnserver \
+		--landlock-rule path-beneath:execute,read-file,read-dir:/usr/lib \
+		--landlock-rule "path-beneath:read-file:$config" \
+		--landlock-rule "path-beneath:read-file:$tls_dir/relay.crt" \
+		--landlock-rule "path-beneath:read-file:$tls_dir/relay.key" \
+		--landlock-rule path-beneath:read-file:/dev/urandom \
+		--landlock-rule path-beneath:read-file,write-file:/dev/null
+else
+	echo "coturn: Landlock ABI 3 unavailable; continuing with UID and privilege restrictions" >&2
+fi
+
 exec setpriv "$@" /usr/bin/turnserver -c "$config" --prod \
      -r "$SNIKKET_DOMAIN_ASCII" \
      --min-port "$min_port" --max-port "$max_port" \
