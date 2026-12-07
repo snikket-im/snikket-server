@@ -41,3 +41,6 @@ RUN apt-get update \
 RUN echo "Snikket $BUILD_SERIES $BUILD_ID" > /usr/lib/prosody/snikket.version
 
 VOLUME ["/snikket"]
+
+# Prosody only needs read access to its config
+RUN chmod 0644 /etc/prosody/prosody.cfg.lua
