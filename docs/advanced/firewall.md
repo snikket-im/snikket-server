@@ -15,12 +15,12 @@ Snikket currently requires the following ports to be open/forwarded:
  | 5222          | Client App Connections (Client to Server) (XMPP-c2s)                               |               
  | 5269          | Federation With Other Snikket Servers (Server to Server) (XMPP-s2s)                |                                                                                                      
  | 5000          | File Transfer Proxy (proxy65)                                                      |
+ | 5349          | Audio/video calls via TURN over TLS |
   
  
  |**TCP and UDP**|                                                                                    |
  | :-------------| :--------------------------------------------------------------------------------- |
  | 3478/3479     | Audio/Video Data Proxy Negotiation and IP discovery <br /> (STUN/TURN)                    |
- | 5349/5350     | Audio/Video Data Proxy Negotiations and IP Discovery over TLS <br /> (STUN/TURN over TLS) |
 
 
  |**UDP only**  |                                                                                    |
@@ -80,7 +80,7 @@ If you [changed the TURN server port range](#changing-the-turnserver-port-range)
 [Snikket]
 title=Snikket Server
 description=Simple XMPP Server
-ports=80/tcp|443/tcp|5222/tcp|5269/tcp|5000/tcp|3478|3479|5349|5350|49152:65535/udp
+ports=80/tcp|443/tcp|5222/tcp|5269/tcp|5000/tcp|3478|3479|5349/tcp|49152:65535/udp
 ```
 
 Add the new rule:
