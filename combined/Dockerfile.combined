@@ -24,7 +24,7 @@ ARG BUILD_SERIES=dev
 ARG BUILD_ID=0
 
 ENV LANG=C.UTF-8
-ENV SNIKKET_WEB_PYENV=/etc/snikket-web-portal/env.py
+ENV SNIKKET_WEB_PYENV=/opt/snikket-web-portal/env.py
 ENV SNIKKET_WEB_PROSODY_ENDPOINT=http://127.0.0.1:5280/
 
 VOLUME ["/snikket"]
@@ -65,13 +65,14 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/* /var/cache/* /root/.cache; \
     useradd -md /snikket/letsencrypt letsencrypt; \
     useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin snikket-portal; \
-    chown snikket-portal:snikket-portal /etc/snikket-web-portal
+    chown snikket-portal:snikket-portal /etc/snikket-web-portal; \
+    chmod 0700 /etc/snikket-web-portal
 
 COPY --from=portal-build /opt/snikket-web-portal/venv/ /opt/snikket-web-portal/venv/
 COPY combined/upstreams.lock /usr/local/share/snikket/combined-upstreams.lock
 COPY --from=portal-build /opt/snikket-web-portal/snikket_web/ /opt/snikket-web-portal/snikket_web/
 COPY combined/src/snikket-web-portal/babel.cfg /opt/snikket-web-portal/babel.cfg
-COPY combined/src/snikket-web-portal/docker/env.py /etc/snikket-web-portal/env.py
+COPY combined/src/snikket-web-portal/docker/env.py /opt/snikket-web-portal/env.py
 
 COPY combined/src/snikket-web-proxy/render-template.sh /usr/local/bin/render-template.sh
 COPY combined/src/snikket-web-proxy/nginx/nginx.conf /etc/nginx/nginx.conf
