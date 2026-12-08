@@ -28,3 +28,4 @@ jobs:
       - run: docker build -f combined/Dockerfile.combined -t snikket-combined:test .
       - run: ./combined/tests/smoke.sh
       - run: ./combined/tests/acme.sh
+      - run: ./combined/tests/turn.sh

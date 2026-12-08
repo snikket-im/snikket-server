@@ -83,6 +83,7 @@ Prosody import. Built-in ACME challenges use `/var/www/html/.well-known/acme-cha
 docker build -f combined/Dockerfile.combined -t snikket-combined:test .
 ./combined/tests/smoke.sh
 ./combined/tests/acme.sh
+./combined/tests/turn.sh
 ```
 
 Override the image with `SNIKKET_TEST_IMAGE`. Tests create and remove disposable
@@ -91,5 +92,6 @@ Let's Encrypt. The smoke test covers real portal login/profile uploads with
 CSRF, localization, an admin-bearing restart, files/SQLite round trips, portal
 permissions and external-gateway mode. The ACME test uses a pinned Pebble test CA
 with real HTTP-01 validation, forced renewal, certificate import and nginx reload.
-GitHub Actions runs both on amd64. This does not cover ARM, federation, TURN media
-or a representative production-data upgrade.
+The TURN test relays data through coturn over UDP, TCP and TLS.
+GitHub Actions runs all three on amd64. This does not cover ARM, federation, a
+call between real clients or a representative production-data upgrade.
