@@ -129,17 +129,18 @@ CERT_PATH="/snikket/letsencrypt/live/$SNIKKET_DOMAIN_ASCII/fullchain.pem"
 PROTOS="${SNIKKET_TWEAK_WEB_PROXY_PROTOS:-http https}"
 
 if [ "$WEB_PROXY" = "1" ]; then
+    proxy_runtime=/run/snikket-proxy
+    mkdir -p "$proxy_runtime/sites-enabled"
+    rm -f "$proxy_runtime/sites-enabled/"*
+    cp /var/www/html/index.html "$proxy_runtime/index.html"
+
     if test -f "$CERT_PATH"; then
-        /usr/local/bin/render-template.sh "/etc/nginx/templates/snikket-common" "/etc/nginx/snippets/snikket-common.conf"
+        /usr/local/bin/render-template.sh "/etc/nginx/templates/snikket-common" "$proxy_runtime/snikket-common.conf"
         for proto in $PROTOS; do
-            /usr/local/bin/render-template.sh "/etc/nginx/templates/$proto" "/etc/nginx/sites-enabled/$proto"
+            /usr/local/bin/render-template.sh "/etc/nginx/templates/$proto" "$proxy_runtime/sites-enabled/$proto"
         done
     else
-        /usr/local/bin/render-template.sh "/etc/nginx/templates/startup" "/etc/nginx/sites-enabled/startup"
-    fi
-
-    if [ "${#SNIKKET_DOMAIN_ASCII}" -gt 35 ]; then
-        sed -i 's/server_names_hash_bucket_size .*$/server_names_hash_bucket_size 128;/' /etc/nginx/nginx.conf
+        /usr/local/bin/render-template.sh "/etc/nginx/templates/startup" "$proxy_runtime/sites-enabled/startup"
     fi
 else
     echo "Built-in web proxy disabled by environment."

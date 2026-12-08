@@ -33,9 +33,7 @@ RUN install -d -m 755 \
     /snikket \
     /opt/snikket-web-portal \
     /etc/snikket-web-portal \
-    /etc/nginx/templates \
-    /etc/nginx/snippets \
-    /etc/nginx/sites-enabled
+    /etc/nginx/templates
 
 COPY tools/smtp-url-to-msmtp.lua /usr/local/bin/smtp-url-to-msmtp
 COPY ansible /opt/ansible
@@ -61,7 +59,6 @@ RUN set -eu; \
          python3-passlib \
          build-essential; \
     apt-get autoremove -y; \
-    rm -f /etc/nginx/sites-enabled/default; \
     if [ -f /etc/cron.daily/0anacron ]; then mv /etc/cron.daily/0anacron /tmp/0anacron; fi; \
     rm -f /etc/cron.daily/* /etc/cron.d/*; \
     if [ -f /tmp/0anacron ]; then mv /tmp/0anacron /etc/cron.daily/0anacron; fi; \
@@ -85,6 +82,7 @@ COPY combined/src/snikket-web-proxy/nginx/https.template /etc/nginx/templates/ht
 COPY combined/src/snikket-web-proxy/static /var/www/html/static
 COPY combined/src/snikket-web-proxy/startup.html /var/www/html/index.html
 COPY combined/src/snikket-web-proxy/error-pages /var/www/html/_errors
+COPY combined/src/snikket-web-proxy/service/cert-monitor/run /usr/local/lib/snikket-web-proxy/cert-monitor
 
 COPY ansible/files/refresh-certs.cron /etc/cron.daily/refresh-certs
 COPY combined/src/snikket-cert-manager/certbot.cron /etc/cron.daily/certbot
@@ -99,6 +97,7 @@ RUN set -eu; \
     echo "${BUILD_SERIES} ${BUILD_ID}" > /opt/snikket-web-portal/.app_version; \
     chmod 0555 /etc/cron.daily/refresh-certs /etc/cron.daily/certbot; \
     chmod 0755 /usr/local/bin/render-template.sh /usr/local/bin/wait_for_http.py /usr/local/bin/report-error.sh; \
+    chmod 0750 /usr/local/lib/snikket-web-proxy/cert-monitor; \
     chmod 0770 /bin/entrypoint.sh; \
     chmod 0644 /etc/prosody/prosody.cfg.lua; \
     find /etc/sv -type f -name run -exec chmod 0750 {} +; \
