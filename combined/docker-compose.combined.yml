@@ -4,6 +4,9 @@ services:
     image: snikket/snikket-allinone:dev
     env_file: ../snikket.conf
     network_mode: host
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, NET_BIND_SERVICE, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
     volumes:
       - snikket_data:/snikket
     restart: "unless-stopped"
