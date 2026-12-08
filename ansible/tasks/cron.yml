@@ -13,3 +13,8 @@
     - apt-compat
     - dpkg
     - passwd
+- name: "Send the output of cron jobs to the container's log"
+  replace:
+    path: /etc/anacrontab
+    regexp: '(run-parts --report \S+)$'
+    replace: '\1 >/proc/1/fd/1 2>&1'
