@@ -142,6 +142,7 @@
     - mod_restrict_federation
     - mod_protect_last_admin
     - mod_c2s_limit_sessions
+    - mod_track_muc_joins
 
 - name: Enable wanted modules (snikket-modules)
   file:
