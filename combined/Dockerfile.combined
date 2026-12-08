@@ -100,6 +100,7 @@ RUN set -eu; \
     chmod 0555 /etc/cron.daily/refresh-certs /etc/cron.daily/certbot; \
     chmod 0755 /usr/local/bin/render-template.sh /usr/local/bin/wait_for_http.py /usr/local/bin/report-error.sh; \
     chmod 0770 /bin/entrypoint.sh; \
+    chmod 0644 /etc/prosody/prosody.cfg.lua; \
     find /etc/sv -type f -name run -exec chmod 0750 {} +; \
     find /etc/sv -type f -name finish -exec chmod 0750 {} +; \
     sed -i 's|--webroot-path /var/www|--webroot-path /var/www/html|' /etc/cron.daily/certbot

@@ -67,7 +67,7 @@ install -o letsencrypt -g letsencrypt -m 755 -d /var/www/.well-known
 rm -rf /var/www/.well-known/acme-challenge
 ln -s /var/www/html/.well-known/acme-challenge /var/www/.well-known/acme-challenge
 
-chown -R prosody:prosody /var/spool/anacron /var/run/prosody /snikket/prosody /etc/prosody
+chown -R prosody:prosody /var/spool/anacron /var/run/prosody /snikket/prosody /etc/prosody/certs
 
 if ! chown -R letsencrypt:letsencrypt /snikket/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt /var/www/html/.well-known/acme-challenge; then
     echo "WW: Failed to adjust the permissions of some letsencrypt files/directories"
