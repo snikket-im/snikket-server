@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ./combined/scripts/fetch-upstreams.sh
       - run: docker build -f combined/Dockerfile.combined -t snikket-combined:test .
       - run: ./combined/tests/smoke.sh
