@@ -13,7 +13,7 @@ Run from `snikket-server/`, with Docker and Git available:
 cp snikket.conf.example snikket.conf
 # Edit snikket.conf for your domain and email address.
 ./combined/scripts/fetch-upstreams.sh
-docker build -f combined/Dockerfile.combined -t snikket/snikket-allinone:dev .
+docker build -f combined/Dockerfile.combined -t snikket/snikket:dev .
 docker compose -f combined/docker-compose.combined.yml up -d
 ```
 

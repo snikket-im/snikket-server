@@ -5,9 +5,9 @@
 # https://snikket.org/service/help/advanced/compose/
 
 services:
-  snikket_allinone:
+  snikket:
     container_name: snikket
-    image: snikket/snikket-allinone:dev
+    image: snikket/snikket:dev
     env_file: ../snikket.conf
     network_mode: host
     cap_drop: [ALL]
