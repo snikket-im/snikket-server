@@ -2,6 +2,12 @@
 
 set -euo pipefail
 
+if ! prosodyctl status >/dev/null 2>&1; then
+	echo "Prosody is not running, so no invite can be created." >&2
+	echo "If Snikket has only just been started, wait a few seconds and try again." >&2
+	exit 1
+fi
+
 SHOW_QR=0
 if [ "${1-}" = "--qr" ]; then
 	SHOW_QR=1;
