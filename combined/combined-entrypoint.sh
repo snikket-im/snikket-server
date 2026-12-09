@@ -146,4 +146,6 @@ else
     echo "Built-in web proxy disabled by environment."
 fi
 
-exec s6-svscan /etc/sv
+# The rescan interval gives s6-svscan a finite poll timeout. Without one, 32-bit
+# ARM under Docker's seccomp profile hits a glibc bug that makes ppoll() fail.
+exec s6-svscan -t 60000 /etc/sv

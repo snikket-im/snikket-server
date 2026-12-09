@@ -91,4 +91,6 @@ fi
 # Migrate from prosody:normal to prosody:registered
 prosodyctl mod_migrate_snikket_roles migrate "$SNIKKET_DOMAIN"
 
-exec s6-svscan /etc/sv
+# The rescan interval gives s6-svscan a finite poll timeout. Without one, 32-bit
+# ARM under Docker's seccomp profile hits a glibc bug that makes ppoll() fail.
+exec s6-svscan -t 60000 /etc/sv
