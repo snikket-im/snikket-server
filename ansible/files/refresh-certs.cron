@@ -1,3 +1,8 @@
 #!/bin/sh
 
+if ! test -d "/snikket/letsencrypt/live/$SNIKKET_DOMAIN_ASCII"; then
+	echo "No certificate for $SNIKKET_DOMAIN yet, nothing to import"
+	exit 0
+fi
+
 prosodyctl --root cert import /snikket/letsencrypt/live
