@@ -73,3 +73,15 @@ sqlite {
 	driver = "SQLite3";
 	database = "/snikket/prosody/prosody.sqlite";
 }
+
+-- Where the conversion from files writes to. The entrypoint renames it to
+-- prosody.sqlite once the conversion has finished, so an interrupted
+-- conversion starts again instead of leaving a partial database behind.
+-- For the same reason it does not need to wait for the disk after every row.
+sqlite_new {
+	hosts = hosts;
+	type = "sql";
+	driver = "SQLite3";
+	database = "/snikket/prosody/prosody.sqlite.new";
+	config = { sqlite_tune = "fast" };
+}

@@ -57,13 +57,19 @@ fi
 
 if test "${SNIKKET_TWEAK_STORAGE:-files}" = "sqlite" && ! test -f /snikket/prosody/prosody.sqlite; then
 	sed -i "s/SNIKKET_DOMAIN/$SNIKKET_DOMAIN/" /etc/prosody/migrator.cfg.lua
-	if prosody-migrator files sqlite; then
+	# Convert into a temporary database, written without waiting for the disk
+	# after every row, and rename it when it is complete and on disk
+	rm -f /snikket/prosody/prosody.sqlite.new*
+	if prosody-migrator files sqlite_new \
+		&& lua5.4 -e 'local db = assert(require "lsqlite3".open("/snikket/prosody/prosody.sqlite.new")); assert(db:exec("PRAGMA journal_mode=DELETE") == 0); db:close()' \
+		&& sync; then
+		mv /snikket/prosody/prosody.sqlite.new /snikket/prosody/prosody.sqlite
 		# Migration succeeded, delete leftovers
 		find /snikket/prosody -mindepth 2 -maxdepth 3 -type f \( -name \*.dat -o -name \*.list -o -name \*.lidx \) -delete
 		find /snikket/prosody -mindepth 1 -type d -empty -delete
 	else
 		# Migration failed, delete sqlite file and try again
-		rm -fv /snikket/prosody/prosody.sqlite
+		rm -fv /snikket/prosody/prosody.sqlite.new*
 		exit 1
 	fi
 elif test "${SNIKKET_TWEAK_STORAGE:-files}" = "files" && test -f /snikket/prosody/prosody.sqlite; then
