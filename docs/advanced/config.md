@@ -99,7 +99,7 @@ Optional. **Public.** Email address to which people should send security reports
 
 ### `SNIKKET_TLS_PROFILE`
 
-Specify the TLS profile to use for chat connections. You only need this if you
+Specify the TLS profile to use for connections. You only need this if you
 have trouble connecting some older devices to connect to your server.
 
 The profiles are based on the profiles published by the [TLSref project](https://tlsref.org).
@@ -116,12 +116,9 @@ The version of the TLS profile data to use (as published by the [TLSref project]
 
 Currently accepted values are:
 
-- `5.7` (default, strongly recommended)
-- `5.8` (may break connections)
-- `6.0` (may break connections)
-
-At this time it is **not** recommended to change this option. We will change
-the default in a future release after further work to ensure compatibility.
+- `5.7`
+- `5.8` (current default)
+- `6.0`
 
 We recommend *not* setting this option at all, so that you will automatically
 receive new versions as they are ready.
