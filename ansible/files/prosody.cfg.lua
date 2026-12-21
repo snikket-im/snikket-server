@@ -265,6 +265,7 @@ log = {
 }
 
 authentication = "internal_hashed"
+default_iteration_count = 600000
 authorization = "internal"
 disable_sasl_mechanisms = { "PLAIN", "OAUTHBEARER" }
 
