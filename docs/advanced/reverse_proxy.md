@@ -95,6 +95,8 @@ server {
       proxy_ssl_verify      off;
       proxy_set_header      X-Forwarded-Proto https;
       proxy_ssl_server_name on;
+      # nginx before 1.23.4 does not use TLSv1.3 unless told to
+      proxy_ssl_protocols   TLSv1.2 TLSv1.3;
 
       # This is the maximum size of uploaded files in Snikket
       client_max_body_size 104857616; # 100MB + 16 bytes
