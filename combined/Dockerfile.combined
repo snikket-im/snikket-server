@@ -75,6 +75,8 @@ COPY combined/src/snikket-web-portal/babel.cfg /opt/snikket-web-portal/babel.cfg
 COPY combined/src/snikket-web-portal/docker/env.py /opt/snikket-web-portal/env.py
 
 COPY combined/src/snikket-web-proxy/render-template.sh /usr/local/bin/render-template.sh
+COPY combined/src/snikket-web-proxy/render-tls.sh /usr/local/bin/render-tls.sh
+COPY combined/src/snikket-web-proxy/tlsref /etc/nginx/tlsref
 COPY combined/src/snikket-web-proxy/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY combined/src/snikket-web-proxy/nginx/snikket-common.template /etc/nginx/templates/snikket-common
 COPY combined/src/snikket-web-proxy/nginx/startup.template /etc/nginx/templates/startup
@@ -97,7 +99,7 @@ RUN set -eu; \
     echo "Snikket ${BUILD_SERIES} ${BUILD_ID}" > /usr/lib/prosody/snikket.version; \
     echo "${BUILD_SERIES} ${BUILD_ID}" > /opt/snikket-web-portal/.app_version; \
     chmod 0555 /etc/cron.daily/refresh-certs /etc/cron.daily/certbot; \
-    chmod 0755 /usr/local/bin/render-template.sh /usr/local/bin/wait_for_http.py /usr/local/bin/report-error.sh; \
+    chmod 0755 /usr/local/bin/render-template.sh /usr/local/bin/render-tls.sh /usr/local/bin/wait_for_http.py /usr/local/bin/report-error.sh; \
     chmod 0750 /usr/local/lib/snikket-web-proxy/cert-monitor; \
     chmod 0770 /bin/entrypoint.sh; \
     chmod 0644 /etc/prosody/prosody.cfg.lua; \

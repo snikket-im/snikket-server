@@ -139,6 +139,8 @@ if [ "$WEB_PROXY" = "1" ]; then
     mkdir -p "$proxy_runtime/sites-enabled"
     rm -f "$proxy_runtime/sites-enabled/"*
     cp /var/www/html/index.html "$proxy_runtime/index.html"
+    # Fails on an invalid TLS profile
+    /usr/local/bin/render-tls.sh "$proxy_runtime/tls.conf"
 
     if test -f "$CERT_PATH"; then
         /usr/local/bin/render-template.sh "/etc/nginx/templates/snikket-common" "$proxy_runtime/snikket-common.conf"
