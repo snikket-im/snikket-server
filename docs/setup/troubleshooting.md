@@ -17,6 +17,18 @@ issue obtaining certificates for your Snikket service. For more
 information on diagnosing certificate issues, see the
 ['Certificates' section](#certificate-problems) later on this page.
 
+### More connections than accounts
+
+In the admin panel, **Connected now** under **Active users** counts
+connected devices. For example, one account connected on a phone, a
+tablet and a laptop can contribute three connections. A count higher
+than the number of accounts does not by itself mean there are extra
+accounts on the server.
+
+The figures for the past 24 hours, 7 days and 30 days refer to active
+users over each period. To check which accounts exist, open the user
+list in the admin panel.
+
 ### Unable to share large files
 
 If you find that your users cannot share large files through Snikket,
